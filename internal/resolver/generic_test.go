@@ -293,6 +293,62 @@ func TestAShellPromptIsNotAnActivity(t *testing.T) {
 	}
 }
 
+func TestAGitBashTitleIsNotAnActivity(t *testing.T) {
+	t.Parallel()
+
+	// Git Bash titles its window `$TITLEPREFIX:$PWD`, an MSYS2 environment and
+	// the whole directory, spaces included, so it says where and never what.
+	for _, title := range []string{
+		"MINGW64:/c/Users/dev/app",
+		"MINGW32:/c/Users/dev/app",
+		"MSYS:/",
+		"MINGW64:/",
+		"UCRT64:/c/Program Files",
+		"CLANG32:/c/Users/dev/app",
+		"CLANG64:/c/Users/dev/app",
+		"CLANGARM64:/c/Users/Alexander/gitbash-probe/inner",
+		"CLANGARM64:/c/Program Files",
+		"MINGW64:~",
+		"MINGW64:~/app",
+		"MINGW64:~/My Projects/app",
+		"SDK-64:/usr/src/git",
+		"SDK-32:/usr/src/git",
+		"SDK-MSYS:/usr/src/git",
+		"SDK-UCRT64:/usr/src/git",
+		"SDK-CLANGARM64:/usr/src/git",
+		"  mingw64:/c/Users/dev/app  ",
+		"MINGW64:/c/Users/jane/OneDrive - Contoso/app",
+		"MINGW64:/c/a - b",
+		"UCRT64:/d/tmp/foo.bar baz",
+		"MINGW64:/c/work/repo.git",
+	} {
+		if got, ok := Meaningful(title); ok {
+			t.Errorf("Meaningful(%q) = %q, want it rejected", title, got)
+		}
+	}
+}
+
+func TestValuesThatOnlyLookLikeGitBashTitlesSurvive(t *testing.T) {
+	t.Parallel()
+
+	// Only a known environment followed by an absolute or home directory is
+	// a Git Bash title; anything else keeps the handling it had before.
+	for _, title := range []string{
+		"MSYS2:/c/foo",
+		"SDK-MINGW32:/x",
+		"MINGW64x:/c/app",
+		"MINGW64:app",
+		"MINGW64:~user",
+		"MINGW64",
+		"docker:/app",
+		"Fix MINGW64 build",
+	} {
+		if _, ok := Meaningful(title); !ok {
+			t.Errorf("Meaningful(%q) rejected it, want it kept", title)
+		}
+	}
+}
+
 func TestValuesThatOnlyLookLikePromptsSurvive(t *testing.T) {
 	t.Parallel()
 

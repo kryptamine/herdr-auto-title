@@ -41,7 +41,10 @@ func TestGenericTerminalTitleFallsThrough(t *testing.T) {
 	t.Parallel()
 
 	// Every one of these was observed on a live Herdr session.
-	for _, title := range []string{"zsh", "Claude Code", "node", "~", "~/W/dashboard", ""} {
+	for _, title := range []string{
+		"zsh", "Claude Code", "node", "~", "~/W/dashboard", "",
+		"CLANGARM64:/c/Users/Alexander/gitbash-probe/inner",
+	} {
 		t.Run(title, func(t *testing.T) {
 			t.Parallel()
 

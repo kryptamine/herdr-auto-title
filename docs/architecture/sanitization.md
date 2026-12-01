@@ -133,6 +133,16 @@ worthless as a title. `Meaningful` and the tables in
 - **Shell prompts.** `root@psi:`, `alex@macbook:~/work`. A prompt says who and
   where, which the context has already said, and never says what the user is
   doing.
+- **Git Bash titles.** Git Bash's `git-prompt.sh` titles the window
+  `$TITLEPREFIX:$PWD`: an MSYS2 environment (`MSYS`, `MINGW32`, `MINGW64`,
+  `UCRT64`, `CLANG32`, `CLANG64`, `CLANGARM64`, or in Git's SDK `SDK-` before
+  it with any `MINGW` dropped, as `SDK-64`), a colon, and the directory, as in
+  `MINGW64:/c/Program Files`. Like a prompt it says only where, so the whole
+  title is refused, in any case, when the colon is followed by `/`, `~/` or a
+  bare `~`. Matching the whole title means a space, dot or dash in `$PWD`
+  never ends the path early. The cost: a custom prompt that appends text
+  after `$PWD`, or a Git Bash path quoted inside other text, keeps its title,
+  as before this rule.
 
 A source whose value does not survive declines, and the resolver falls through
 to the next rung rather than producing a junk name.
