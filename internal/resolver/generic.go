@@ -50,6 +50,14 @@ var promptPattern = regexp.MustCompile(`^[^\s@]+@[^\s@:]+:\S*$`)
 // already says where.
 var fallbackTitlePattern = regexp.MustCompile(`^(\S+) in .+$`)
 
+// gitBashTitlePattern matches the title Git Bash sets, `$TITLEPREFIX:$PWD`, as
+// in `MINGW64:/c/Users/dev/app`: an MSYS2 environment and the directory, which
+// says only where, as a prompt does. Matching it whole keeps spaces in `$PWD`.
+var gitBashTitlePattern = regexp.MustCompile(
+	`(?i)^(msys|mingw32|mingw64|ucrt64|clang32|clang64|clangarm64|` +
+		`sdk-(32|64|msys|ucrt64|clang32|clang64|clangarm64)):(~|~/.*|/.*)$`,
+)
+
 // punctuation wraps and joins words inside titles such as
 // `Makefile (~/work/dashboard) - Nvim`.
 const punctuation = `()[]{}<>"'` + ",;:-–—|"
@@ -59,7 +67,7 @@ const punctuation = `()[]{}<>"'` + ",;:-–—|"
 // Nvim`, while a bare `~` leaves nothing.
 func Meaningful(value string) (string, bool) {
 	trimmed := strings.TrimSpace(value)
-	if isFallbackTitle(trimmed) {
+	if isFallbackTitle(trimmed) || gitBashTitlePattern.MatchString(trimmed) {
 		return "", false
 	}
 
