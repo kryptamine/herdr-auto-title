@@ -305,3 +305,5 @@ to leave.
 <a href="https://github.com/fivepeople-art"><img src="https://images.weserv.nl/?url=github.com/fivepeople-art.png&w=128&h=128&fit=cover&mask=circle&maxage=7d" width="64" alt="FAPI"></a>
 <a href="https://github.com/jaycamu"><img src="https://images.weserv.nl/?url=github.com/jaycamu.png&w=128&h=128&fit=cover&mask=circle&maxage=7d" width="64" alt="jaychun"></a>
 <a href="https://github.com/Ziy1-Tan"><img src="https://images.weserv.nl/?url=github.com/Ziy1-Tan.png&w=128&h=128&fit=cover&mask=circle&maxage=7d" width="64" alt="Ziyi Tan"></a>
+<a href="https://github.com/Inthuson"><img src="https://images.weserv.nl/?url=github.com/Inthuson.png&w=128&h=128&fit=cover&mask=circle&maxage=7d" width="64" alt="Inthuson Anandakumar"></a>
+<a href="https://github.com/vsolano9"><img src="https://images.weserv.nl/?url=github.com/vsolano9.png&w=128&h=128&fit=cover&mask=circle&maxage=7d" width="64" alt="Victor Solano"></a>
