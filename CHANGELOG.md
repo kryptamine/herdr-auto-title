@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.26.1](https://github.com/kryptamine/herdr-auto-title/compare/v0.26.0...v0.26.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* **resolver:** refuse the title git bash sets from its directory ([4b717db](https://github.com/kryptamine/herdr-auto-title/commit/4b717dbf6466bcc921503048f02bd8bc88134903))
+
 ## [0.26.0](https://github.com/kryptamine/herdr-auto-title/compare/v0.25.1...v0.26.0) (2026-11-28)
 
 
