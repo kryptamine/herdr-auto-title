@@ -43,12 +43,12 @@ func namesDir(pane *state.PaneState, s string) bool {
 	return pane.Dir != "" && strings.EqualFold(s, pane.DirBase())
 }
 
-// cutSuffixFold is strings.CutSuffix without regard to case. It compares in
+// trimSuffixFold is strings.TrimSuffix without regard to case. It compares in
 // place: a lower-cased copy can differ in length, and the cut is by bytes.
-func cutSuffixFold(s, suffix string) (string, bool) {
+func trimSuffixFold(s, suffix string) string {
 	if len(s) < len(suffix) || !strings.EqualFold(s[len(s)-len(suffix):], suffix) {
-		return s, false
+		return s
 	}
 
-	return s[:len(s)-len(suffix)], true
+	return s[:len(s)-len(suffix)]
 }
