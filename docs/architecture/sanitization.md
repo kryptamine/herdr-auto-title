@@ -147,6 +147,22 @@ worthless as a title. `Meaningful` and the tables in
 A source whose value does not survive declines, and the resolver falls through
 to the next rung rather than producing a junk name.
 
+One more refusal belongs to the terminal title alone, because only a terminal
+title is ever a shell's command line. A shell titles its window with the
+command it runs, so while an agent runs the title can be that agent's own
+command line: its name, with or without `.exe`, alone or followed by a flag,
+as in `agy --dangerously-skip-permissions` or cmd's
+`C:\WINDOWS\system32\cmd.exe - agy  --verbose`. That says how the agent was
+started, never the work, so the terminal title declines it, comparing the
+cleaned title against the agent Herdr recognized in the pane. The test comes
+after the agent's own frame is read, and only a title the agent left unframed
+is tested: Grok's `grok --help is broken - grok` and Codex's
+`codex --help is broken | dashboard` name the session, and keep it. A flag is
+a dash followed by a letter or a second dash, so `agy - tab naming` and
+`agy -1 fix` keep their titles, as does one that merely begins with the name
+(`agy tab naming`). A session topic is never tested: `agy --help is broken`
+there is the user's own words about the work.
+
 ## The limit is columns, not characters
 
 A limit on a title is a limit on the room it takes in the tab bar, and a rune

@@ -32,7 +32,7 @@ func withoutPiFrame(pane *state.PaneState, title string) (string, bool) {
 		return "", false
 	}
 
-	rest, _ = cutSuffixFold(rest, piJoin+pane.DirBase())
+	rest = trimSuffixFold(rest, piJoin+pane.DirBase())
 
 	return rest, rest != ""
 }

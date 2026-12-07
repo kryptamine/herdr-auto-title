@@ -131,6 +131,176 @@ func TestAnEchoedAgentNameIsDeclinedWhateverReportsIt(t *testing.T) {
 	}
 }
 
+func TestAnEchoedLaunchCommandIsDeclinedAndTheTopicWins(t *testing.T) {
+	t.Parallel()
+
+	// A shell titles the window with the command it runs, so `agy --flags`
+	// reaches the terminal title source. It outranks the session's topic, which
+	// is what the tab should say.
+	for _, title := range []string{
+		"agy --dangerously-skip-permissions",
+		"agy -r 1 --model flash",
+		"AGY --verbose",
+		"AGY.EXE --verbose",
+		"agy.exe --verbose",
+		"agy.exe",
+		`C:\WINDOWS\system32\cmd.exe - agy  --verbose`,
+		`C:\WINDOWS\system32\cmd.exe - agy.exe  --verbose`,
+		`C:\WINDOWS\system32\cmd.exe - agy.exe`,
+		"agy\u200b --verbose",
+	} {
+		t.Run(title, func(t *testing.T) {
+			t.Parallel()
+
+			pane := &state.PaneState{
+				Dir:           dashboard,
+				Agent:         "agy",
+				AgentStatus:   herdr.AgentStatusWorking,
+				TerminalTitle: title,
+				AgentTopic:    "Casual Greeting And Request",
+			}
+
+			if _, ok := NewTerminalTitle().Resolve(pane); ok {
+				t.Error("the terminal title source claimed the agent's launch command")
+			}
+
+			got := defaultChain().Resolve(tabWithPane(pane))
+			if want := "dashboard › agy › Casual Greeting And Request"; got.Name != want {
+				t.Errorf("name = %q, want %q", got.Name, want)
+			}
+		})
+	}
+}
+
+func TestAnAgentsFramedTitleIsKeptThoughItReadsLikeItsCommand(t *testing.T) {
+	t.Parallel()
+
+	// An agent that frames its title names the session there, and a session
+	// can be about the agent's own flags. The frame says the agent set it.
+	for _, tc := range []struct{ agent, title, want string }{
+		{"grok", "grok --help is broken - grok", "help is broken"},
+		{"grok", "- Thinking - grok --help is broken - grok", "help is broken"},
+		{"codex", "codex --help is broken | dashboard", "help is broken"},
+		{"pi", "π - pi --help is broken - dashboard", "help is broken"},
+		{"opencode", "OC | opencode --help is broken", "help is broken"},
+		{"omp", "π: omp --help is broken", "help is broken"},
+		{"dsh-tui", "✦ 🐋 dsh-tui --help is broken", "help is broken"},
+	} {
+		t.Run(tc.title, func(t *testing.T) {
+			t.Parallel()
+
+			pane := &state.PaneState{
+				Dir:           dashboard,
+				Agent:         tc.agent,
+				AgentStatus:   herdr.AgentStatusIdle,
+				TerminalTitle: tc.title,
+			}
+
+			got, ok := NewTerminalTitle().Resolve(pane)
+			if !ok {
+				t.Fatalf("the terminal title source declined %q", tc.title)
+			}
+
+			if got.Activity != tc.want {
+				t.Errorf("activity = %q, want %q", got.Activity, tc.want)
+			}
+		})
+	}
+}
+
+func TestAnAgentsUnframedLaunchCommandIsDeclined(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range []struct{ agent, title string }{
+		{"grok", "grok --help"},
+		{"grok", `C:\WINDOWS\system32\cmd.exe - grok`},
+		{"grok", `C:\WINDOWS\system32\cmd.exe - grok.exe`},
+		{"grok", `C:\WINDOWS\system32\cmd.exe - grok  --verbose`},
+		{"codex", "codex --help"},
+		{"pi", "pi --verbose"},
+		{"opencode", "opencode --verbose"},
+		{"omp", "omp --verbose"},
+		{"dsh-tui", "dsh-tui --verbose"},
+	} {
+		t.Run(tc.agent+"/"+tc.title, func(t *testing.T) {
+			t.Parallel()
+
+			pane := &state.PaneState{
+				Dir:           dashboard,
+				Agent:         tc.agent,
+				AgentStatus:   herdr.AgentStatusIdle,
+				TerminalTitle: tc.title,
+			}
+
+			if got, ok := NewTerminalTitle().Resolve(pane); ok {
+				t.Errorf("the terminal title source claimed %q as %+v", tc.title, got)
+			}
+		})
+	}
+}
+
+func TestATitleThatOnlyStartsWithTheAgentNameIsKept(t *testing.T) {
+	t.Parallel()
+
+	for _, title := range []string{
+		"agy tab naming",
+		"agy-tools --help",
+		"fix agy --flags",
+		"agy - tab naming",
+		"agy -1 fix",
+		"agy docs for --yolo",
+	} {
+		t.Run(title, func(t *testing.T) {
+			t.Parallel()
+
+			pane := &state.PaneState{
+				Dir:           dashboard,
+				Agent:         "agy",
+				AgentStatus:   herdr.AgentStatusWorking,
+				TerminalTitle: title,
+			}
+
+			if _, ok := NewTerminalTitle().Resolve(pane); !ok {
+				t.Errorf("the terminal title source declined %q", title)
+			}
+		})
+	}
+}
+
+func TestATopicThatStartsWithTheLaunchCommandIsKept(t *testing.T) {
+	t.Parallel()
+
+	// Only a terminal title is ever a shell's command line. A session topic
+	// that begins the same way is the user's own words about the work.
+	pane := &state.PaneState{
+		Dir:         dashboard,
+		Agent:       "agy",
+		AgentStatus: herdr.AgentStatusWorking,
+		AgentTopic:  "agy --help is broken",
+	}
+
+	if _, ok := NewTranscript().Resolve(pane); !ok {
+		t.Error("the transcript source declined a topic about the agent's flags")
+	}
+
+	got := defaultChain().Resolve(tabWithPane(pane))
+	if want := "dashboard › agy › help is broken"; got.Name != want {
+		t.Errorf("name = %q, want %q", got.Name, want)
+	}
+}
+
+func TestALaunchCommandWithoutAnAgentIsKept(t *testing.T) {
+	t.Parallel()
+
+	// Without an agent there is no launch command to recognize, and a title
+	// whose first word is only an extension must not match the missing name.
+	pane := &state.PaneState{Dir: dashboard, TerminalTitle: ".exe --verbose"}
+
+	if _, ok := NewTerminalTitle().Resolve(pane); !ok {
+		t.Error("the terminal title source declined a title on a pane with no agent")
+	}
+}
+
 func TestAgentTitleWithoutAnAgentIsIgnored(t *testing.T) {
 	t.Parallel()
 
