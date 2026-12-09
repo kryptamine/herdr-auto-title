@@ -15,7 +15,7 @@ What the plugin does and how to install it are in the
 
 ## Getting set up
 
-You need Herdr 0.8.2+ and Go 1.24+, plus a checkout:
+You need Herdr 0.8.2+ and Go 1.27+, plus a checkout:
 
 ```sh
 git clone https://github.com/kryptamine/herdr-auto-title.git
@@ -71,7 +71,7 @@ in [docs/architecture](docs/architecture/).
 ## Pull requests
 
 - `make check` green locally. CI then runs `go vet`, `go build` and
-  `go test -race` on Go 1.24 and stable, the formatters and `golangci-lint`
+  `go test -race` on Go 1.27 and stable, the formatters and `golangci-lint`
   once, `make lint-scripts`, and a build and test run on macOS and on Windows,
   and one job, `CI passed`, succeeds only when every other CI job did.
 - A PR needs the approval of a code owner, listed in

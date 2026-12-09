@@ -170,7 +170,7 @@ in a `//nolint:paralleltest`.
 
 The linter lives in `tools/go.mod`, a module of its own, so its dependency tree
 stays out of the plugin's: the main module keeps a small dependency set and still
-builds on Go 1.24, which is what an install without a release binary needs. An
+builds on Go 1.27, which is what an install without a release binary needs. An
 error swallowed on purpose is dropped with `_ =`, which is what `errcheck` asks
 for; only a `Close` made through `io.Closer` or on a `net.Listener` is
 exempt, which is how connections and listeners are held here, and a file's

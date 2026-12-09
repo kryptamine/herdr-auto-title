@@ -27,7 +27,7 @@ herdr plugin action invoke herdr.auto-title.restart
 ```
 
 `stable` is the latest release. On amd64 and arm64 the install downloads its
-binary; elsewhere it builds from source with Go 1.24+. On Windows the download
+binary; elsewhere it builds from source with Go 1.27+. On Windows the download
 needs Git for Windows' Bash, and Go without it. The second line starts the
 plugin now rather than at Herdr's next start.
 
@@ -43,7 +43,7 @@ An update stays on the ref you installed: a tag never moves, and no `--ref`
 follows `main`. To switch, install once with `--ref stable`.
 
 To run the latest commit on `main`, which can be ahead of the latest release,
-leave `--ref` out. Herdr then builds from source with Go 1.24+:
+leave `--ref` out. Herdr then builds from source with Go 1.27+:
 
 ```sh
 herdr plugin install kryptamine/herdr-auto-title

@@ -189,7 +189,7 @@ def main() -> None:
             "no Bash, failing build",
             with_go,
             False,
-            "it could not be built from source, which needs Go 1.24 or newer",
+            "it could not be built from source, which needs Go 1.27 or newer",
             bad_source=True,
         )
         incomplete = work / "incomplete Git"
