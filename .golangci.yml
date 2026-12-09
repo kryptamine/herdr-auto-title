@@ -78,7 +78,7 @@ linters:
     depguard:
       rules:
         everywhere:
-          # An install that is not a release builds the plugin on Go 1.24, so a
+          # An install that is not a release builds the plugin on Go 1.27, so a
           # third-party import has to be a decision rather than an accident.
           list-mode: strict
           allow:

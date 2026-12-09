@@ -127,7 +127,7 @@ build() {
 	fi
 	say "building from source with $(go version)"
 	go build -o "$binary" ./cmd/herdr-auto-title && return 0
-	say "it could not be built from source, which needs Go 1.24 or newer"
+	say "it could not be built from source, which needs Go 1.27 or newer"
 	return 1
 }
 
@@ -168,12 +168,12 @@ fi
 if [ -n "$go_missing" ]; then
 	if [ -n "$released" ]; then
 		say "could not install $version: its release binary could not be installed,"
-		say "and building it from source needs Go 1.24 or newer"
+		say "and building it from source needs Go 1.27 or newer"
 	elif [ -n "$hinted" ]; then
-		say "could not install: building from source needs Go 1.24 or newer;"
+		say "could not install: building from source needs Go 1.27 or newer;"
 		say "to install the latest release without Go: $stable"
 	else
-		say "could not install: building from source needs Go 1.24 or newer"
+		say "could not install: building from source needs Go 1.27 or newer"
 	fi
 else
 	say "could not install: the source build above failed"

@@ -6,7 +6,7 @@ synthetic session would not have agents running, directories changing or panes
 churning. The cost is that **your own tab names change while you work on it** —
 that is the plugin doing its job, not a problem to fix.
 
-Everything below assumes `make`, Go 1.24+ and a shell running inside a Herdr
+Everything below assumes `make`, Go 1.27+ and a shell running inside a Herdr
 pane (which is what exports `HERDR_SOCKET_PATH`).
 
 Run `make` on its own to list every target. On Windows, Git Bash ships neither
@@ -275,7 +275,7 @@ grouped with it, and wants the fixes pushed onto it rather than a merge.
 **Read what an update does to the `go` line.** Renovate does not raise it on
 its own, but `go mod tidy` does when an updated module asks for a newer Go. In
 `tools/go.mod` that is the linter moving and is fine. In `go.mod` it is the
-floor Herdr installs on, and the Go 1.24 job catches it only while
+floor Herdr installs on, and the Go 1.27 job catches it only while
 `GOTOOLCHAIN` is `local` there, which `actions/setup-go` sets from v6 on;
 otherwise Go fetches the newer toolchain and the job passes. A module whose
 newer releases ask for more is held back in `renovate.json` with
