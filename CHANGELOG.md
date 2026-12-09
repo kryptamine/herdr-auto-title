@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.26.1](https://github.com/kryptamine/herdr-auto-title/compare/v0.26.0...v0.26.1) (2026-12-09)
+
+
+### Bug Fixes
+
+* **resolver:** decline an agent's launch command as a title ([d210c76](https://github.com/kryptamine/herdr-auto-title/commit/d210c7678e74a8db3ae41cb81c835cd85b00a3fa))
+* **resolver:** refuse the title git bash sets from its directory ([4b717db](https://github.com/kryptamine/herdr-auto-title/commit/4b717dbf6466bcc921503048f02bd8bc88134903))
+
+
+### Refactoring
+
+* use errors.AsType and WaitGroup.Go ([71badff](https://github.com/kryptamine/herdr-auto-title/commit/71badfffc39446e897931de5899db8ae6cd4c755))
+
 ## [0.26.0](https://github.com/kryptamine/herdr-auto-title/compare/v0.25.1...v0.26.0) (2026-11-28)
 
 
