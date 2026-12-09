@@ -96,16 +96,13 @@ func TestTheProcessCacheIsSafeUnderConcurrentUse(t *testing.T) {
 	var wg sync.WaitGroup
 
 	for range 8 {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-
+		wg.Go(func() {
 			for n := range 200 {
 				c.observe(p1, map[string]bool{"wE:p1": n%2 == 0})
 				c.record("wE:p1", nvim)
 				c.lookup("wE:p1")
 			}
-		}()
+		})
 	}
 
 	wg.Wait()
