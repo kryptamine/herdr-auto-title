@@ -1,11 +1,10 @@
 module github.com/kryptamine/herdr-auto-title
 
-go 1.24.0
-
-require github.com/rivo/uniseg v0.4.7
+go 1.27.0
 
 require (
 	github.com/joho/godotenv v1.5.1
+	github.com/rivo/uniseg v0.4.7
 	golang.org/x/sys v0.41.0
 	modernc.org/sqlite v1.46.1
 )
