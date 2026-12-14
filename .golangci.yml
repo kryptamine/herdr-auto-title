@@ -89,7 +89,7 @@ linters:
             - modernc.org/sqlite
             - golang.org/x/sys/windows
           deny:
-            - pkg: os/exec
+            - pkg: os/exec$
               desc: renames go over the socket API, never through a shell
     errcheck:
       # A connection that already answered has nothing left to report on close.
