@@ -55,7 +55,7 @@ name is derived from the state read for that poll, which is what makes the
 resolver's determinism worth anything: identical session state always yields an
 identical title.
 
-Five things are carried between polls, and each exists because a snapshot
+Six things are carried between polls, and each exists because a snapshot
 cannot express it:
 
 - **When each pane last changed** (`internal/state/changes.go`). A snapshot says
@@ -115,6 +115,12 @@ cannot express it:
   so two missed refreshes and a restart still fit inside it. The map is rebuilt
   from each snapshot's workspaces, as the pane map is. See
   [the workspace topic](#the-workspace-topic).
+- **Which agent session each tab held, under which label, and what name is still
+  to be written**
+  (`internal/app/sessions.go`), only with `HERDR_AUTO_TITLE_NAME_SESSIONS`. A
+  snapshot says what both are now and not which of them moved, and that decides
+  whether the tab's name replaces one the session already has:
+  [session names](./session-names.md). The map is rebuilt from each poll's tabs.
 
 One consequence worth stating: **the interval is the rename rate.** A tab
 changes name at most once per poll however fast its pane is churning, so
@@ -153,7 +159,12 @@ changes name at most once per poll however fast its pane is churning, so
    checks each name against the pane's own label, exactly as step 6 does for
    the tab, skipping a pane that could not be read or that such a program
    owns (`Pass.PaneOwned`).
-8. Per workspace (`reportTopics`), unless topics are turned off: skip an active
+8. Per tab once more (`sessionNames.rename`), only when
+   `HERDR_AUTO_TITLE_NAME_SESSIONS` is on: give a locked tab's name to the one
+   agent session in it, when one of the two changed since it was last given. A
+   renamed tab waits `desktop.SessionRefresh` (5 s) first, and the desktop client
+   then reads its session again — [session names](./session-names.md).
+9. Per workspace (`reportTopics`), unless topics are turned off: skip an active
    tab step 6 would, otherwise report the topic of the pane it is named after
    when it changed or is due for a refresh —
    [the workspace topic](#the-workspace-topic). `Poll.Fill` answers a pane once
@@ -179,11 +190,12 @@ panes whose agents share a worktree — walking the same tree once each; see
 
 The reads are left out rather than made and discarded because a locked tab is
 not named at all, so a session the user has named by hand, with topics off,
-costs the snapshot and nothing else. The branch, the agent's topic and the
-title come from one pane (`TabState.Context`), chosen from state the snapshot
-already carries — focus, agent status, and which pane last drew — so it is made
-once, when the tab is built, and both the reads and the resolver take that pane
-rather than choosing again.
+costs the snapshot and nothing else, bar the agent's pane while
+`HERDR_AUTO_TITLE_NAME_SESSIONS` has a name to give its session. The branch, the
+agent's topic and the title come from one pane (`TabState.Context`), chosen from
+state the snapshot already carries — focus, agent status, and which pane last
+drew — so it is made once, when the tab is built, and both the reads and the
+resolver take that pane rather than choosing again.
 
 **Deduplication is what keeps the loop quiet.** The snapshot reports each tab's
 current label, and a rename is skipped when the resolved title already equals
