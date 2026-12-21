@@ -341,7 +341,8 @@ Three costs are worth stating plainly:
 
 - **It reads what the user said to their agent.** That is why it can be turned
   off with `HERDR_AUTO_TITLE_TRANSCRIPT=false`, and why nothing else in the
-  plugin reads a file it was not pointed at.
+  plugin reads a file it was not pointed at. The one thing it writes there, and
+  only when asked to, is [a name the user gave the tab](./session-names.md).
 - **The format is undocumented.** `custom-title`, `ai-title` and
   `origin.kind` are Claude Code's internals and can change in any release. A
   transcript that no longer carries them yields nothing and the source

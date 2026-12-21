@@ -35,6 +35,7 @@ const (
 	EnvAgentStatus  = "HERDR_AUTO_TITLE_AGENT_STATUS"
 	EnvDistinct     = "HERDR_AUTO_TITLE_DISTINCT"
 	EnvSessionOnly  = "HERDR_AUTO_TITLE_SESSION_ONLY"
+	EnvNameSessions = "HERDR_AUTO_TITLE_NAME_SESSIONS"
 	EnvCoreLayout   = "HERDR_AUTO_TITLE_CORE_LAYOUT"
 
 	EnvForeignProcesses = "HERDR_AUTO_TITLE_FOREIGN_PROCESSES"
@@ -95,7 +96,8 @@ type Config struct {
 	// saying to that agent, so the read can be turned off.
 	ReadSessions bool
 	// SessionOnly waits for native conversation titles instead of process fallbacks.
-	SessionOnly bool
+	SessionOnly  bool
+	NameSessions bool
 	// ShowAgentName puts the name of the agent running in a pane in front of
 	// what it is working on. Turned off, a pane whose agent has said nothing
 	// is named like any other pane in that directory.
@@ -237,11 +239,19 @@ func loadLabelOptions(cfg *Config, warnings *[]string) {
 func loadSessionOptions(cfg *Config, warnings *[]string) {
 	cfg.ReadSessions = fromEnv(warnings, EnvTranscript, cfg.ReadSessions, boolean)
 	cfg.SessionOnly = fromEnv(warnings, EnvSessionOnly, cfg.SessionOnly, boolean)
+	cfg.NameSessions = fromEnv(warnings, EnvNameSessions, cfg.NameSessions, boolean)
 
 	if cfg.SessionOnly && !cfg.ReadSessions {
 		*warnings = append(*warnings, fmt.Sprintf(
 			"%s=true with %s=false reads no session name, so nothing is renamed",
 			EnvSessionOnly, EnvTranscript,
+		))
+	}
+
+	if cfg.NameSessions && !cfg.ReadSessions {
+		*warnings = append(*warnings, fmt.Sprintf(
+			"%s=true with %s=false finds no session file, so no session is named",
+			EnvNameSessions, EnvTranscript,
 		))
 	}
 }

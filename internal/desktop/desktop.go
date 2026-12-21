@@ -44,7 +44,10 @@ type Client struct {
 	sessions *sessionFinder
 }
 
-var _ herdr.Client = (*Client)(nil)
+var (
+	_ herdr.Client          = (*Client)(nil)
+	_ herdr.SessionRereader = (*Client)(nil)
+)
 
 // New builds a client for this user's app and core. It performs no I/O: the
 // window comes and goes, and a poll finding it closed simply fails.
@@ -135,6 +138,13 @@ func (c *Client) PaneProcesses(
 
 func (c *Client) RenameTab(ctx context.Context, tabID, label string) error {
 	return c.layout.renameTab(ctx, tabID, label)
+}
+
+func (c *Client) RereadSession(
+	ctx context.Context,
+	paneID string,
+) (*herdr.AgentSessionInfo, error) {
+	return c.sessions.reread(ctx, paneID)
 }
 
 // appLayout is the window's own view, over the app's socket.

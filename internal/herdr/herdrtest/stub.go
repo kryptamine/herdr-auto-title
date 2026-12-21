@@ -55,12 +55,15 @@ type Client struct {
 	callErr          error
 	reads            int
 	server           string
+	reusedSessions   map[string]*herdr.AgentSessionInfo
+	rereadErrOnce    error
 }
 
 var (
-	_ herdr.Client        = (*Client)(nil)
-	_ herdr.PaneRenamer   = (*Client)(nil)
-	_ herdr.TopicReporter = (*Client)(nil)
+	_ herdr.Client          = (*Client)(nil)
+	_ herdr.PaneRenamer     = (*Client)(nil)
+	_ herdr.TopicReporter   = (*Client)(nil)
+	_ herdr.SessionRereader = (*Client)(nil)
 )
 
 func New(tabs []herdr.TabInfo, panes []herdr.PaneInfo) *Client {
@@ -133,6 +136,43 @@ func (s *Client) SetPane(pane herdr.PaneInfo) {
 	defer s.mu.Unlock()
 
 	s.panes[pane.PaneID] = pane
+}
+
+func (s *Client) ReuseSessions() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	s.reusedSessions = make(map[string]*herdr.AgentSessionInfo)
+}
+
+func (s *Client) FailNextSessionReread(err error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	s.rereadErrOnce = err
+}
+
+func (s *Client) RereadSession(
+	ctx context.Context,
+	paneID string,
+) (*herdr.AgentSessionInfo, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	if err := s.refused(ctx); err != nil {
+		return nil, err
+	}
+
+	if err := s.rereadErrOnce; err != nil {
+		s.rereadErrOnce = nil
+		return nil, err
+	}
+
+	if s.reusedSessions != nil {
+		s.reusedSessions[paneID] = s.panes[paneID].AgentSession
+	}
+
+	return s.panes[paneID].AgentSession, nil
 }
 
 func (s *Client) CloseTab(tabID string) {
@@ -237,7 +277,7 @@ func (s *Client) Snapshot(ctx context.Context) (herdr.Snapshot, error) {
 	raw, err := json.Marshal(herdr.Snapshot{
 		Workspaces: slices.Clone(s.workspaces),
 		Tabs:       sorted(s.tabs, func(t herdr.TabInfo) string { return t.TabID }),
-		Panes:      sorted(s.panes, func(p herdr.PaneInfo) string { return p.PaneID }),
+		Panes:      s.readPanes(),
 		Agents:     s.agents(),
 	})
 	if err != nil {
@@ -367,6 +407,23 @@ func (s *Client) ReportWorkspaceTopic(
 		Code:    herdr.CodeWorkspaceNotFound,
 		Message: "workspace " + call.WorkspaceID + " not found",
 	}
+}
+
+func (s *Client) readPanes() []herdr.PaneInfo {
+	panes := sorted(s.panes, func(p herdr.PaneInfo) string { return p.PaneID })
+	if s.reusedSessions == nil {
+		return panes
+	}
+
+	for i, pane := range panes {
+		if _, read := s.reusedSessions[pane.PaneID]; !read {
+			s.reusedSessions[pane.PaneID] = pane.AgentSession
+		}
+
+		panes[i].AgentSession = s.reusedSessions[pane.PaneID]
+	}
+
+	return panes
 }
 
 // refused is why the stub will not answer this call, if it will not.

@@ -434,9 +434,87 @@ func TestSessionReadIsReusedUntilItExpires(t *testing.T) {
 		t.Errorf("process table read %d times within the refresh", reads)
 	}
 
-	now = now.Add(sessionRefresh)
+	now = now.Add(SessionRefresh)
 
 	wantSession(t, onlySession(t, client), "claude", sessionB)
+}
+
+func TestARereadSessionIsReusedUntilTheReadItReplacesExpires(t *testing.T) {
+	t.Parallel()
+
+	dir := t.TempDir()
+	writeClaudeSession(t, dir, 11, sessionA)
+
+	reads := 0
+	now := time.Now()
+
+	finder := newSessionFinder([]string{dir})
+	finder.now = func() time.Time { return now }
+	finder.processes = func(context.Context) (map[int][]int, error) {
+		reads++
+		return map[int][]int{10: {11}}, nil
+	}
+
+	client, _ := sessionClient(
+		t,
+		finder,
+		agentPane{id: "p1", app: "claude-code", pid: 10, foreground: 10},
+	)
+	wantSession(t, onlySession(t, client), "claude", sessionA)
+
+	writeClaudeSession(t, dir, 11, sessionB)
+
+	now = now.Add(SessionRefresh - time.Second)
+
+	reread, err := client.RereadSession(context.Background(), "p1")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	wantSession(t, reread, "claude", sessionB)
+	wantSession(t, onlySession(t, client), "claude", sessionB)
+
+	if reads != 2 {
+		t.Errorf("process table read %d times, want once per read", reads)
+	}
+
+	now = now.Add(time.Second)
+
+	if onlySession(t, client); reads != 3 {
+		t.Errorf("process table read %d times, want the reread to expire with the read", reads)
+	}
+}
+
+func TestAFailedRereadIsReportedAndKeepsTheSessionItHad(t *testing.T) {
+	t.Parallel()
+
+	dir := t.TempDir()
+	writeClaudeSession(t, dir, 11, sessionA)
+
+	finder := newSessionFinder([]string{dir})
+	finder.processes = processTree(map[int][]int{10: {11}})
+
+	client, _ := sessionClient(
+		t,
+		finder,
+		agentPane{id: "p1", app: "claude-code", pid: 10, foreground: 10},
+	)
+
+	if _, err := client.RereadSession(context.Background(), "p1"); err == nil {
+		t.Error("a pane no snapshot has listed was reread")
+	}
+
+	wantSession(t, onlySession(t, client), "claude", sessionA)
+
+	finder.processes = func(context.Context) (map[int][]int, error) {
+		return nil, errors.New("ps failed")
+	}
+
+	if _, err := client.RereadSession(context.Background(), "p1"); err == nil {
+		t.Error("a failed reread was not reported")
+	}
+
+	wantSession(t, onlySession(t, client), "claude", sessionA)
 }
 
 // A new foreground process or turn is a likely new session: no waiting for it.
@@ -488,7 +566,7 @@ func TestFailedReadKeepsTheSessionItHad(t *testing.T) {
 	finder.processes = func(context.Context) (map[int][]int, error) {
 		return nil, errors.New("ps failed")
 	}
-	now = now.Add(sessionRefresh)
+	now = now.Add(SessionRefresh)
 
 	wantSession(t, onlySession(t, client), "claude", sessionA)
 }

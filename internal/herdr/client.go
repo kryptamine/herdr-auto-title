@@ -49,6 +49,10 @@ type TopicReporter interface {
 	) error
 }
 
+type SessionRereader interface {
+	RereadSession(ctx context.Context, paneID string) (*AgentSessionInfo, error)
+}
+
 // SocketClient speaks NDJSON to the Herdr socket. Herdr closes the connection
 // after answering, so each call dials its own — which is why there is nothing
 // to reconnect anywhere in the plugin.

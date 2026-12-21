@@ -37,7 +37,7 @@ func isolate(t *testing.T) {
 		EnvDebug, EnvPoll, EnvMaxLength, EnvBranchMax, EnvDirectoryMax,
 		EnvPosition, EnvManual, EnvTranscript, EnvSessionOnly, EnvAgentName, EnvPanes,
 		EnvPreferAgent, EnvPaneID, EnvAgentHandle, EnvIcons, EnvAgentStatus, EnvDistinct,
-		EnvWorkspaces, EnvWorkspaceMaxLength,
+		EnvWorkspaces, EnvWorkspaceMaxLength, EnvNameSessions,
 		// Claude Code's own variable is cleared with ours: it now decides a
 		// Config field, so a developer's real home would otherwise be read.
 		EnvClaudeDirs, EnvClaudeConfigDir, EnvCodexHome, EnvForeignProcesses,
@@ -98,6 +98,33 @@ func TestSessionOnlyWithoutTranscriptsWarns(t *testing.T) {
 	if _, warnings := loadConfig(); len(warnings) != 1 ||
 		!strings.Contains(warnings[0], EnvSessionOnly) {
 		t.Fatalf("warnings = %v, want one naming %s", warnings, EnvSessionOnly)
+	}
+}
+
+func TestNamingSessionsIsOptIn(t *testing.T) {
+	isolate(t)
+
+	cfg, warnings := loadConfig()
+	if len(warnings) != 0 || cfg.NameSessions {
+		t.Fatalf("default name-sessions = %v, warnings = %v", cfg.NameSessions, warnings)
+	}
+
+	t.Setenv(EnvNameSessions, "true")
+
+	cfg, warnings = loadConfig()
+	if len(warnings) != 0 || !cfg.NameSessions {
+		t.Fatalf("opt-in name-sessions = %v, warnings = %v", cfg.NameSessions, warnings)
+	}
+}
+
+func TestNamingSessionsWithoutTranscriptsWarns(t *testing.T) {
+	isolate(t)
+	t.Setenv(EnvNameSessions, "true")
+	t.Setenv(EnvTranscript, "false")
+
+	if _, warnings := loadConfig(); len(warnings) != 1 ||
+		!strings.Contains(warnings[0], EnvNameSessions) {
+		t.Fatalf("warnings = %v, want one naming %s", warnings, EnvNameSessions)
 	}
 }
 

@@ -225,6 +225,9 @@ Renaming it to anything else does **not** hand it back. The lock is released and
 retaken within the poll, now on the new label — which is what keeps a tab the
 user renames twice theirs.
 
+With `HERDR_AUTO_TITLE_NAME_SESSIONS` on, the name was given to the tab's agent
+session too, and the session keeps it ([session names](./session-names.md)).
+
 What remains impossible while the plugin runs is releasing a lock without
 touching the tab. The way to that is still to stop the plugin, remove the tab's
 entry from `manual-names.json` (or delete the file), and start it again —

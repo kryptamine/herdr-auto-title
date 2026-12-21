@@ -211,6 +211,7 @@ not read.
 | `HERDR_AUTO_TITLE_MANUAL_FILE`  | `manual-names.json`, found the same way  | Where names you set by hand are kept; empty keeps them in memory   |
 | `HERDR_AUTO_TITLE_TRANSCRIPT`   | `true`                                   | Read an agent's own session files: what it is doing, and where     |
 | `HERDR_AUTO_TITLE_SESSION_ONLY` | `false`                                | Mirror session names only; keep labels when no usable name is ready |
+| `HERDR_AUTO_TITLE_NAME_SESSIONS` | `false`                                 | Give a tab name you set by hand to the Claude Code session in the tab |
 | `HERDR_AUTO_TITLE_AGENT_NAME`   | `false`                                  | Put the agent's name in front of what it is doing                  |
 | `HERDR_AUTO_TITLE_PANES`        | `true`                                   | Name panes as well as tabs                                         |
 | `HERDR_AUTO_TITLE_PREFER_AGENT` | `false`                                  | Name a tab after its agent pane even while another pane is focused |
@@ -252,6 +253,28 @@ generated title.
   names too; left empty, nothing survives a restart.
 
 Details are in [title resolution](docs/architecture/title-resolution.md#session-only-mode).
+
+### Naming sessions
+
+`HERDR_AUTO_TITLE_NAME_SESSIONS=true` gives a tab name you set by hand to the
+agent session in that tab, so `claude --resume` lists the session under the name
+the tab bar shows. It covers Claude Code only.
+
+- Auto Title's own titles are never written, and nothing is typed into the
+  agent: the name goes into the session's transcript, as `/rename` puts it there.
+- A renamed tab passes its name on after about five seconds, to the session it
+  holds by then. Switch to another session sooner and the old one keeps its
+  name; if the other already had a name, the tab's replaces it.
+- Rename the tab again and the session follows. Use `/rename` in the agent
+  afterwards and that name stays.
+- A session started in a tab you already named takes the tab's name too, unless
+  it has one of its own.
+- Tabs holding several agents, and tabs on connected machines, are skipped.
+- A name reaches a new session up to ten seconds after its first prompt.
+- A session that had a name before keeps showing it on its prompt border once
+  resumed, and hands it to the session that follows `/clear`.
+
+Details are in [session names](docs/architecture/session-names.md).
 
 ### Hermes
 

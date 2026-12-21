@@ -21,6 +21,7 @@ that settled it.
 | [Title resolution](./title-resolution.md) | Which pane speaks for a tab, the confidence ladder, what each source contributes, why the workspace name is not repeated, and why the tab position leads the title |
 | [Sanitizing untrusted values](./sanitization.md) | What is stripped from terminal-derived values, what is rejected as saying nothing, and why the length limit is counted in columns |
 | [Manual rename protection](./manual-rename-protection.md) | Telling your rename from the plugin's own using nothing but successive polls, and what that costs |
+| [Session names](./session-names.md) | How a tab name set by hand reaches the agent session in the tab, when it is written, why nothing is typed into the agent, and what Claude Code undoes |
 | [Configuration](./configuration.md) | Why a configuration file exists at all, where it lives, why the environment overrides it, and what the file format does and does not do |
 | [Installation](./installation.md) | The release binaries an install downloads, why only into a checkout of their own commit, the Go build for anything else, and why releases start as drafts |
 | [Herdr socket API](./herdr-socket-api.md) | The wire protocol and the measured facts about Herdr 0.8.2 that everything else rests on |
