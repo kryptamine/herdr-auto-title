@@ -8,7 +8,7 @@ requires-python = ">=3.10"
 dependencies = []
 
 [dependency-groups]
-dev = ["mypy==2.4.1", "ruff==0.17.7"]
+dev = ["mypy==2.5.0", "ruff==0.17.8"]
 
 [tool.uv]
 package = false
