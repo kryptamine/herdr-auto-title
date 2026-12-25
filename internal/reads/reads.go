@@ -52,6 +52,7 @@ type Reader struct {
 	grokTitles        *grok.Reader
 	piTopics          *pi.Reader
 	codexTopics       *codex.Reader
+	namers            map[string]namer
 	log               *slog.Logger
 	readBranches      bool
 	readSessions      bool
@@ -59,15 +60,18 @@ type Reader struct {
 }
 
 func New(opts Options, log *slog.Logger) *Reader {
+	claudeTopics := claude.NewReader(opts.ClaudeDirs...)
+
 	return &Reader{
 		hermesHomes:       opts.HermesHomes,
 		remotes:           make(map[string]*remote),
 		processes:         newProcessCache(),
-		claudeTopics:      claude.NewReader(opts.ClaudeDirs...),
+		claudeTopics:      claudeTopics,
 		antigravityTitles: antigravity.NewReader(opts.Home),
 		grokTitles:        grok.NewReader(opts.GrokHome),
 		piTopics:          pi.NewReader(),
 		codexTopics:       codex.NewReader(files.Local, opts.CodexHome),
+		namers:            map[string]namer{claude.Agent: claudeTopics},
 		log:               log,
 		readBranches:      opts.BranchMax > 0,
 		readSessions:      opts.ReadSessions,

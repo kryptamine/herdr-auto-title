@@ -16,10 +16,10 @@ import (
 	"github.com/kryptamine/herdr-auto-title/internal/herdr"
 )
 
-// sessionRefresh is how long a pane's session read is reused. ps and lsof take
+// SessionRefresh is how long a pane's session read is reused. ps and lsof take
 // tens of milliseconds and /clear moves nothing a poll can see; see
 // docs/architecture/desktop-api.md before lowering it.
-const sessionRefresh = 5 * time.Second
+const SessionRefresh = 5 * time.Second
 
 const sessionID = `[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}`
 
@@ -120,7 +120,7 @@ func (f *sessionFinder) readPane(
 	now := f.now()
 
 	last, known := f.reads[pane.entry.Pane]
-	if known && last.key == key && now.Sub(last.at) < sessionRefresh {
+	if known && last.key == key && now.Sub(last.at) < SessionRefresh {
 		return last
 	}
 
@@ -132,6 +132,27 @@ func (f *sessionFinder) readPane(
 	}
 
 	return sessionRead{key: key, at: now, session: session}
+}
+
+func (f *sessionFinder) reread(
+	ctx context.Context,
+	pane string,
+) (*herdr.AgentSessionInfo, error) {
+	last, known := f.reads[pane]
+	if !known {
+		return nil, &herdr.APIError{Code: herdr.CodePaneNotFound, Message: "no pane " + pane}
+	}
+
+	table := func() (map[int][]int, error) { return f.processes(ctx) }
+
+	session, err := f.find(ctx, last.key.app, last.key.pid, table)
+	if err != nil {
+		return nil, err
+	}
+
+	f.reads[pane] = sessionRead{key: last.key, at: last.at, session: session}
+
+	return session, nil
 }
 
 func (f *sessionFinder) find(

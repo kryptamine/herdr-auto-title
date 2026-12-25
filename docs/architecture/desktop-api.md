@@ -246,8 +246,11 @@ succeeded. The Codex route was not measured live with this reader.
 55 ms. A snapshot that read every session of five agents, three of which need
 `lsof`, took 140 to 155 ms, against 2.5 to 3 ms for one that reused them.
 
-So a read is reused for `sessionRefresh`, 5 s, unless the pane's agent, `pid`,
-foreground or `turn` moves first. The time limit is what follows a new session:
+So a read is reused for `SessionRefresh`, 5 s, unless the pane's agent, `pid`,
+foreground or `turn` moves first. With `HERDR_AUTO_TITLE_NAME_SESSIONS` a renamed
+tab's pane is read once more through `RereadSession`, before its
+[session is named](./session-names.md). The time limit is what follows a new
+session:
 
 - **`/clear` moves none of those.** `turn` stayed where it was.
 - **`turn` counts only what `terminal.send` delivered.** A prompt typed at the

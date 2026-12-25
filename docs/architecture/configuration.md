@@ -183,6 +183,14 @@ name, so an existing `config.env` still means on or off.
 reason the row stopped being renamed: Herdr knows how wide the sidebar is and
 fits the topic to it, while any width set here is a guess.
 
+## Why naming sessions is off by default
+
+`HERDR_AUTO_TITLE_NAME_SESSIONS` writes to a file that belongs to another
+program, which nothing else here does, and a name once written is not taken back
+by turning the setting off. It is to be looked at again once more than one agent
+can be named. With `HERDR_AUTO_TITLE_TRANSCRIPT=false` no session file is found,
+so it names nothing and a warning says so.
+
 ## Why it is not reread
 
 The file is read once. Half the settings are consumed in `app.Serve` while it

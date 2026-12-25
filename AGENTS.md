@@ -16,7 +16,7 @@ internal/state        a session snapshot turned into what each tab is doing
 internal/reads        what a snapshot cannot say about a pane, once per poll
 internal/resolver     that state turned into a title, one source at a time
 internal/labels       that title put on, unless the label is the user's own
-internal/claude       what a Claude Code session is about, from its transcript
+internal/claude       what a Claude Code session is about, from its transcript, and its name written there
 internal/codex        what a Codex session is about, from its rollout and index
 internal/antigravity  what an Antigravity CLI session is about, from its annotation
 internal/grok         what a Grok Build session is about, from its summary
@@ -332,12 +332,20 @@ are only the facts that would otherwise mislead the code in silence.
   only grows and re-reading megabytes twice a second to find one new line would
   cost more than the rest of the loop together, and what each workspace was
   last reported and when, because the snapshot's tokens name no source and
-  carry no expiry. The desktop client also keeps which session each pane's agent
-  holds, for `sessionRefresh`, because finding out takes a `ps` and an `lsof`.
+  carry no expiry. With `HERDR_AUTO_TITLE_NAME_SESSIONS` it also keeps which
+  session each tab held under which label, and the name still to be written,
+  because a snapshot does not say which of the two moved. The desktop client also
+  keeps which session each pane's agent holds, for `SessionRefresh`, because
+  finding out takes a `ps` and an `lsof`.
 - **The code is the source of truth, then `docs/architecture`, then a comment.**
   A doc that contradicts the code is a bug in the doc, so fix it in the change
   that found it rather than leaving the next reader to rediscover the same
   thing.
+- **An agent's session files are read, and written in one case only**: with
+  `HERDR_AUTO_TITLE_NAME_SESSIONS=true`, a tab name the user set by hand is
+  appended to the transcript of the session in that tab. Auto Title's own titles
+  never are, and nothing is typed into an agent. The rule and its limits are in
+  [session-names.md](docs/architecture/session-names.md).
 - Never pass terminal-derived values to a shell. Renames go over the socket API.
 - How the plugin works and why — the poll loop, title resolution, sanitizing
   untrusted values, manual rename protection — is in

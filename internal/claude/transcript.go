@@ -1,6 +1,6 @@
 // Package claude reads what a Claude Code session is about from the transcript
-// the agent appends to. Herdr says which session a pane holds; the transcript
-// is where that session says what it is doing.
+// the agent appends to, and writes there the name a user gave the session's tab.
+// Herdr says which session a pane holds.
 package claude
 
 import (

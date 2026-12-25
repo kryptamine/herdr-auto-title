@@ -48,6 +48,7 @@ type App struct {
 	// preferAgent names a tab after its agent pane rather than its focused one.
 	preferAgent bool
 	sessionOnly bool
+	sessions    *sessionNames
 	// topics says what each workspace's active tab is doing, and is nil when the
 	// user turned that off.
 	topics   *resolver.Topics
@@ -87,6 +88,7 @@ func newApp(cfg Config, log *slog.Logger, chains chains, instance Instance) *App
 		reported:    newTopicReports(),
 		preferAgent: cfg.PreferAgentPane,
 		sessionOnly: cfg.SessionOnly,
+		sessions:    newSessionNames(cfg, log),
 		changes:     state.NewChanges(),
 		labels: labels.Load(
 			cfg.ManualPath,
@@ -316,6 +318,10 @@ func (a *App) readAndRename(ctx context.Context, client herdr.Client) error {
 
 	// Reached only when every tab and pane was seen, so never deferred.
 	pass.Settle()
+
+	if a.sessions != nil {
+		a.sessions.rename(ctx, pass, poll, tabs)
+	}
 
 	if reporter, reports := client.(herdr.TopicReporter); a.topics != nil && reports {
 		// Last, so a poll cut short gives up a topic rather than a tab.
