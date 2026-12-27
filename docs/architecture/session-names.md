@@ -78,10 +78,12 @@ earlier waits for nothing, since a session that has just moved is not a stale on
 **The wait alone does not outlast a reused read**, because a read made during it
 is reused past its end. So once it is over the desktop client reads the session
 again (`herdr.SessionRereader`), and no session loses its name before that read
-agrees with the snapshot. One that fails or disagrees leaves the decision to the
-next poll, and the session found there takes the name. Ten seconds after the
+agrees with the snapshot. A read that fails or disagrees leaves the decision to
+the next poll, and the session found there takes the name. Ten seconds after the
 rename no read made during the wait is left, so a session found only then is one
-that arrived later, and keeps its name.
+that arrived later, and keeps its name. The same holds when polls stop for that
+long, as when snapshots fail: a session the user cleared into meanwhile then
+keeps the name it was created under, since nothing tells it from a resumed one.
 
 Once the read agrees, the name belongs to that session. It takes it when its
 transcript is found, even if the tab has just moved on. Otherwise the session
