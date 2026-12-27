@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.27.0](https://github.com/kryptamine/herdr-auto-title/compare/v0.26.1...v0.27.0) (2026-12-27)
+
+
+### Features
+
+* **app:** give a tab's hand-picked name to its agent session ([ea78492](https://github.com/kryptamine/herdr-auto-title/commit/ea78492c2f13480953a741be1017cec8dfef239c))
+
+
+### Bug Fixes
+
+* **app:** stop following a renamed tab once stale reads expire ([8f719ec](https://github.com/kryptamine/herdr-auto-title/commit/8f719ec75120259e7cab544650da5f919249a926))
+
 ## [0.26.1](https://github.com/kryptamine/herdr-auto-title/compare/v0.26.0...v0.26.1) (2026-12-09)
 
 
