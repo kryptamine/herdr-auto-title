@@ -413,8 +413,29 @@ func TestANamedSessionResumedLongAfterTheRenameKeepsItsName(t *testing.T) {
 	readstest.Transcript(t, h.home, secondSession, generated, given("refunds"))
 	h.client.SetPane(sessionPane("wE:p1", secondSession))
 	h.transcriptAppears(firstSession, generated, given("redirects"))
+	h.wantNames(firstSession, "redirects", "billing migration")
+
+	h.client.ReuseSessions()
+	h.wait(tabRenameWait)
+	h.poll()
 
 	h.wantNames(firstSession, "redirects", "billing migration")
+	h.wantNames(secondSession, "refunds")
+}
+
+func TestANamedSessionResumedWhilePollsWereStoppedKeepsItsName(t *testing.T) {
+	t.Parallel()
+
+	h := startSession(t, generated)
+	readstest.Transcript(t, h.home, secondSession, generated, given("refunds"))
+	h.poll()
+	h.labelTab("billing migration")
+
+	h.client.SetPane(sessionPane("wE:p1", secondSession))
+	h.wait(waitReadsExpireBy)
+	h.polls(2)
+
+	h.wantNames(firstSession)
 	h.wantNames(secondSession, "refunds")
 }
 

@@ -135,6 +135,12 @@ func (n *sessionNames) renameIn(
 
 func (n *sessionNames) observe(tab state.TabState, sessionID string) tabSession {
 	last := n.tabs[tab.ID]
+	// Polls can stop for longer than the wait, and a session found only after
+	// that may be one the user resumed.
+	if !n.readsMayBeStale(last) {
+		last.follows = false
+	}
+
 	seen := last
 	seen.id, seen.label = sessionID, tab.CurrentName
 
@@ -177,9 +183,13 @@ func (n *sessionNames) confirm(
 	}
 
 	seen.confirmed = held
-	seen.follows = !held && n.now().Sub(seen.renamedAt) < waitReadsExpireBy
+	seen.follows = !held && n.readsMayBeStale(seen)
 
 	return seen
+}
+
+func (n *sessionNames) readsMayBeStale(tab tabSession) bool {
+	return n.now().Sub(tab.renamedAt) < waitReadsExpireBy
 }
 
 func soleAgent(tab state.TabState) *state.PaneState {
