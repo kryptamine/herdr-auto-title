@@ -330,3 +330,4 @@ to leave.
 <a href="https://github.com/ziyics"><img src="https://images.weserv.nl/?url=github.com/ziyics.png&w=128&h=128&fit=cover&mask=circle&maxage=7d" width="64" alt="Ziyi Tan"></a>
 <a href="https://github.com/Inthuson"><img src="https://images.weserv.nl/?url=github.com/Inthuson.png&w=128&h=128&fit=cover&mask=circle&maxage=7d" width="64" alt="Inthuson Anandakumar"></a>
 <a href="https://github.com/vsolano9"><img src="https://images.weserv.nl/?url=github.com/vsolano9.png&w=128&h=128&fit=cover&mask=circle&maxage=7d" width="64" alt="Victor Solano"></a>
+<a href="https://github.com/GiorgiTarsaidze"><img src="https://images.weserv.nl/?url=github.com/GiorgiTarsaidze.png&w=128&h=128&fit=cover&mask=circle&maxage=7d" width="64" alt="Giorgi Tarsaidze"></a>
