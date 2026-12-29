@@ -147,6 +147,16 @@ func TestAnEchoedLaunchCommandIsDeclinedAndTheTopicWins(t *testing.T) {
 		`C:\WINDOWS\system32\cmd.exe - agy  --verbose`,
 		`C:\WINDOWS\system32\cmd.exe - agy.exe  --verbose`,
 		`C:\WINDOWS\system32\cmd.exe - agy.exe`,
+		`C:\WINDOWS\system32\cmd.exe - C:\bin\agy.exe  --verbose`,
+		`C:\WINDOWS\system32\cmd.exe - "C:\bin\agy.exe"  --verbose`,
+		`C:\WINDOWS\system32\cmd.exe - "C:\bin with space\agy.exe"  --verbose`,
+		`C:\WINDOWS\system32\cmd.exe - C:\bin\agy  --verbose`,
+		`C:\WINDOWS\system32\cmd.exe - C:\"bin with space"\agy.exe  -r 1`,
+		`C:\WINDOWS\SYSTEM32\CMD.EXE - C:\BIN\AGY.EXE  --verbose`,
+		`C:\WINDOWS\system32\cmd.exe - .\bin\agy.exe  --verbose`,
+		"/usr/local/bin/agy --verbose",
+		"~/.local/bin/agy --verbose",
+		"~/work/dashboard agy --verbose",
 		"agy\u200b --verbose",
 	} {
 		t.Run(title, func(t *testing.T) {
@@ -221,6 +231,13 @@ func TestAnAgentsUnframedLaunchCommandIsDeclined(t *testing.T) {
 		{"opencode", "opencode --verbose"},
 		{"omp", "omp --verbose"},
 		{"dsh-tui", "dsh-tui --verbose"},
+		// The id Herdr reports is not always the name of the command.
+		{"kiro", "kiro-cli"},
+		{"kiro", "kiro-cli --verbose"},
+		{"kiro", `C:\WINDOWS\system32\cmd.exe - C:\bin\kiro-cli.exe  --verbose`},
+		{"cursor", "cursor-agent --verbose"},
+		{"cursor", "agent --verbose"},
+		{"cursor", `C:\WINDOWS\system32\cmd.exe - cursor-agent.cmd  --verbose`},
 	} {
 		t.Run(tc.agent+"/"+tc.title, func(t *testing.T) {
 			t.Parallel()
@@ -249,6 +266,14 @@ func TestATitleThatOnlyStartsWithTheAgentNameIsKept(t *testing.T) {
 		"agy - tab naming",
 		"agy -1 fix",
 		"agy docs for --yolo",
+		"agent --verbose",
+		`C:\WINDOWS\system32\cmd.exe - C:\bin\agy.exe  tab naming`,
+		`C:\WINDOWS\system32\cmd.exe - C:\bin\agy-tools.exe  --help`,
+		`C:\WINDOWS\system32\cmd.exe - C:\agy\make.exe  --jobs 4`,
+		`C:\WINDOWS\system32\cmd.exe - type C:\bin\agy --help`,
+		`C:\work\agy - --yolo is broken`,
+		"fix /usr/local/bin/agy --verbose",
+		"/usr/local/bin/agy tab naming",
 	} {
 		t.Run(title, func(t *testing.T) {
 			t.Parallel()
