@@ -2,7 +2,6 @@ package resolver
 
 import (
 	"regexp"
-	"slices"
 	"strings"
 
 	"github.com/kryptamine/herdr-auto-title/internal/state"
@@ -77,11 +76,11 @@ var cmdPrefixPattern = regexp.MustCompile(`(?i)^\S*\\cmd\.exe - `)
 // cursorAlias is the symlink cursor-agent can also be started through.
 const cursorAlias = "agent"
 
-// agentCommands are the commands that start an agent Herdr reports under
-// another name. Every other id it detects is the command itself.
-var agentCommands = map[string][]string{
-	"cursor": {"cursor-agent", cursorAlias},
-	"kiro":   {"kiro-cli"},
+// commandAgents maps commands that Herdr reports under a different agent id.
+var commandAgents = map[string]string{
+	cursorAlias:    "cursor",
+	"cursor-agent": "cursor",
+	"kiro-cli":     "kiro",
 }
 
 // echoesAgentCommand reports a title that is the agent's own command line, as a
@@ -92,27 +91,26 @@ func echoesAgentCommand(pane *state.PaneState, title string) bool {
 		return false
 	}
 
-	title = Sanitize(title, 0)
-	cleaned, _ := Meaningful(title)
-
-	// Cleaning takes the path a command was run from, and its name with it, so
-	// the title is read as it is too.
-	return startsAgent(pane.Agent, cleaned) ||
-		startsAgent(pane.Agent, cmdPrefixPattern.ReplaceAllString(title, ""))
-}
-
-// startsAgent reports a command line that runs the agent, with no arguments or
-// with a flag first.
-func startsAgent(agent, line string) bool {
-	command, args := splitCommand(line)
+	title = cmdPrefixPattern.ReplaceAllString(Sanitize(title, 0), "")
+	command, args := splitCommand(title)
 	command = trimSuffixFold(trimSuffixFold(command, ".exe"), ".cmd")
+	reportedAgent := commandAgents[strings.ToLower(command)]
 
-	named := func(name string) bool { return strings.EqualFold(command, name) }
-	if !named(agent) && !slices.ContainsFunc(agentCommands[agent], named) {
+	if !strings.EqualFold(command, pane.Agent) && !strings.EqualFold(reportedAgent, pane.Agent) {
 		return false
 	}
 
-	return args == "" || flagPattern.MatchString(args)
+	return opensWithFlag(args)
+}
+
+// opensWithFlag skips paths before the first argument that can describe work.
+func opensWithFlag(args string) bool {
+	words := strings.Fields(args)
+	for len(words) > 0 && isLocation(strings.Trim(words[0], punctuation)) {
+		words = words[1+pathTail(words, false):]
+	}
+
+	return len(words) == 0 || flagPattern.MatchString(words[0])
 }
 
 // splitCommand cuts a command line into the name of the program it runs,
