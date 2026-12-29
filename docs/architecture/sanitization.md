@@ -150,11 +150,16 @@ to the next rung rather than producing a junk name.
 One more refusal belongs to the terminal title alone, because only a terminal
 title is ever a shell's command line. A shell titles its window with the
 command it runs, so while an agent runs the title can be that agent's own
-command line: its name, with or without `.exe`, alone or followed by a flag,
-as in `agy --dangerously-skip-permissions` or cmd's
+command line: its name, with or without a folder and `.exe` or `.cmd`, alone or
+followed by a flag, as in `agy --dangerously-skip-permissions` or cmd's
 `C:\WINDOWS\system32\cmd.exe - agy  --verbose`. That says how the agent was
 started, never the work, so the terminal title declines it, comparing the
-cleaned title against the agent Herdr recognized in the pane. The test comes
+command against the agent Herdr recognized in the pane, and against the command
+that starts it where [the two differ](./herdr-socket-api.md): a `kiro` pane runs
+`kiro-cli`. The title is read twice, cleaned and as it is after cmd's own path.
+Cleaning removes `C:\bin\agy.exe` from
+`C:\WINDOWS\system32\cmd.exe - C:\bin\agy.exe  --verbose` as a location, and
+what it leaves, `--verbose`, no longer says whose flag it is. The test comes
 after the agent's own frame is read, and only a title the agent left unframed
 is tested: Grok's `grok --help is broken - grok` and Codex's
 `codex --help is broken | dashboard` name the session, and keep it. A flag is

@@ -372,6 +372,12 @@ reads, so this section describes Herdr rather than those types.
   `✦`, so `terminal_title_stripped` reads `✦ 🐋 <title>` idle and `🐋 <title>`
   working, or `✦ 🐋` and `🐋` before a session has a title. Measured on Herdr
   0.9.5 with `@deepseek-harness-tui/dsh-tui` 0.20.0.
+- **An agent's id is not always the command that starts it.** Of the 24 agents
+  Herdr 0.9.5 detects, two differ: `kiro` is started as `kiro-cli`, and `cursor`
+  as `cursor-agent`, `cursor-agent.cmd` on Windows, or through its alias
+  `agent`. Read from `agent_label` and `interactive_agent_executable` in Herdr's
+  `src/detect/mod.rs`, and the alias from its changelog. An agent that reports
+  itself, as DeepSeek Harness does, is not in that list.
 - **`PaneInfo.agent_session` says which conversation the pane's agent holds**,
   and it is null until an agent's integration reports one.
   `herdr integration install <agent>` installs the hook that does — Herdr ships

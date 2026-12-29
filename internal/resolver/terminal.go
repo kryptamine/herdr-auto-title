@@ -2,6 +2,7 @@ package resolver
 
 import (
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/kryptamine/herdr-auto-title/internal/state"
@@ -69,19 +70,68 @@ func (s TerminalTitle) Resolve(pane *state.PaneState) (Parts, bool) {
 // dash used as a separator, `- tab naming`, or a number, `-1`.
 var flagPattern = regexp.MustCompile(`^-[-\pL]`)
 
+// cmdPrefixPattern matches what cmd.exe titles its window with before the
+// command it runs, `C:\WINDOWS\system32\cmd.exe - `.
+var cmdPrefixPattern = regexp.MustCompile(`(?i)^\S*\\cmd\.exe - `)
+
+// cursorAlias is the symlink cursor-agent can also be started through.
+const cursorAlias = "agent"
+
+// agentCommands are the commands that start an agent Herdr reports under
+// another name. Every other id it detects is the command itself.
+var agentCommands = map[string][]string{
+	"cursor": {"cursor-agent", cursorAlias},
+	"kiro":   {"kiro-cli"},
+}
+
 // echoesAgentCommand reports a title that is the agent's own command line, as a
-// shell titles its window: `agy` or `agy.exe`, alone or followed by a flag. It
-// says how the agent was started, never the work.
+// shell titles its window: `agy` or `C:\bin\agy.exe`, alone or followed by a
+// flag. It says how the agent was started, never the work.
 func echoesAgentCommand(pane *state.PaneState, title string) bool {
 	if !pane.HasAgent() {
 		return false
 	}
 
-	// Cleaned first: cmd.exe puts its own path before the command it titles.
-	title, _ = Meaningful(Sanitize(title, 0))
-	command, args, _ := strings.Cut(title, " ")
-	command = trimSuffixFold(command, ".exe")
+	title = Sanitize(title, 0)
+	cleaned, _ := Meaningful(title)
 
-	return strings.EqualFold(command, pane.Agent) &&
-		(args == "" || flagPattern.MatchString(args))
+	// Cleaning takes the path a command was run from, and its name with it, so
+	// the title is read as it is too.
+	return startsAgent(pane.Agent, cleaned) ||
+		startsAgent(pane.Agent, cmdPrefixPattern.ReplaceAllString(title, ""))
+}
+
+// startsAgent reports a command line that runs the agent, with no arguments or
+// with a flag first.
+func startsAgent(agent, line string) bool {
+	command, args := splitCommand(line)
+	command = trimSuffixFold(trimSuffixFold(command, ".exe"), ".cmd")
+
+	named := func(name string) bool { return strings.EqualFold(command, name) }
+	if !named(agent) && !slices.ContainsFunc(agentCommands[agent], named) {
+		return false
+	}
+
+	return args == "" || flagPattern.MatchString(args)
+}
+
+// splitCommand cuts a command line into the name of the program it runs,
+// without its folder or quotes, and the arguments. A quoted space cuts nothing.
+func splitCommand(line string) (command, args string) {
+	quoted := false
+	end := strings.IndexFunc(line, func(r rune) bool {
+		if r == '"' {
+			quoted = !quoted
+		}
+
+		return r == ' ' && !quoted
+	})
+
+	if end >= 0 {
+		line, args = line[:end], line[end+1:]
+	}
+
+	command = strings.ReplaceAll(line, `"`, "")
+
+	return command[strings.LastIndexAny(command, `\/`)+1:], args
 }
