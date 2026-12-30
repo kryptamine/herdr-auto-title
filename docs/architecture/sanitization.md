@@ -150,19 +150,20 @@ to the next rung rather than producing a junk name.
 One more refusal belongs to the terminal title alone, because only a terminal
 title is ever a shell's command line. A shell titles its window with the
 command it runs, so while an agent runs the title can be that agent's own
-command line: its name, with or without a folder and `.exe` or `.cmd`, alone or
+command line: its name, with or without a path and `.exe` or `.cmd`, alone or
 followed by paths or a flag, as in `agy --dangerously-skip-permissions` or cmd's
 `C:\WINDOWS\system32\cmd.exe - agy  --verbose`. That says how the agent was
 started, never the work, so the terminal title declines it, comparing the
 command against the agent Herdr recognized in the pane, and against the command
 that starts it where [the two differ](./herdr-socket-api.md): a `kiro` pane runs
 `kiro-cli`. The check reads the command before removing locations, after
-dropping cmd's own prefix. It skips paths at the start of the argument list,
-so `/usr/local/bin/agy ~/work/dashboard --verbose` falls through, while
-`/usr/local/bin/agy ~/work/dashboard tab naming` keeps its title. The check
-looks at unframed titles. Grok's `grok --help is broken - grok` and Codex's
-`codex --help is broken | dashboard` name the session, and keep it. A flag is
-a dash followed by a letter or a second dash, so `agy - tab naming` and
+dropping cmd's own prefix. Outside a `cmd.exe` echo, a bare relative path can
+describe work, so `feat/claude --resume flag` keeps its title. The check skips
+leading path arguments, so `/usr/local/bin/agy ~/work/dashboard --verbose`
+falls through. `/usr/local/bin/agy ~/work/dashboard tab naming` keeps its title.
+The check looks at unframed titles. Grok's `grok --help is broken - grok` and
+Codex's `codex --help is broken | dashboard` name the session, and keep it. A
+flag is a dash followed by a letter or a second dash, so `agy - tab naming` and
 `agy -1 fix` keep their titles, as does one that merely begins with the name
 (`agy tab naming`). A session topic is never tested: `agy --help is broken`
 there is the user's own words about the work.

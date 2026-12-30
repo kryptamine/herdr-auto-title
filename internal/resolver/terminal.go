@@ -91,8 +91,9 @@ func echoesAgentCommand(pane *state.PaneState, title string) bool {
 		return false
 	}
 
-	title = cmdPrefixPattern.ReplaceAllString(Sanitize(title, 0), "")
-	command, args := splitCommand(title)
+	title = Sanitize(title, 0)
+	cmdPrefix := cmdPrefixPattern.FindString(title)
+	command, args := splitCommand(strings.TrimPrefix(title, cmdPrefix), cmdPrefix != "")
 	command = trimSuffixFold(trimSuffixFold(command, ".exe"), ".cmd")
 	reportedAgent := commandAgents[strings.ToLower(command)]
 
@@ -103,7 +104,8 @@ func echoesAgentCommand(pane *state.PaneState, title string) bool {
 	return opensWithFlag(args)
 }
 
-// opensWithFlag skips paths before the first argument that can describe work.
+// opensWithFlag reports whether the arguments left after leading paths are
+// empty or start with a flag.
 func opensWithFlag(args string) bool {
 	words := strings.Fields(args)
 	for len(words) > 0 && isLocation(strings.Trim(words[0], punctuation)) {
@@ -113,9 +115,10 @@ func opensWithFlag(args string) bool {
 	return len(words) == 0 || flagPattern.MatchString(words[0])
 }
 
-// splitCommand cuts a command line into the name of the program it runs,
-// without its folder or quotes, and the arguments. A quoted space cuts nothing.
-func splitCommand(line string) (command, args string) {
+// splitCommand separates the command word from its arguments at an unquoted
+// space. The command loses its quotes and, for qualified paths or cmd.exe
+// echoes, its folder.
+func splitCommand(line string, cmdEcho bool) (command, args string) {
 	quoted := false
 	end := strings.IndexFunc(line, func(r rune) bool {
 		if r == '"' {
@@ -131,5 +134,17 @@ func splitCommand(line string) (command, args string) {
 
 	command = strings.ReplaceAll(line, `"`, "")
 
-	return command[strings.LastIndexAny(command, `\/`)+1:], args
+	slash := strings.IndexAny(command, `\/`)
+	if slash < 0 {
+		return command, args
+	}
+
+	prefix := command[:slash]
+
+	switch {
+	case cmdEcho, prefix == "", prefix == ".", prefix == "..", prefix == "~", isDrivePath(command):
+		command = command[strings.LastIndexAny(command, `\/`)+1:]
+	}
+
+	return command, args
 }
