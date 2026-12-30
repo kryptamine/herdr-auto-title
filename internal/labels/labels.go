@@ -59,8 +59,8 @@ func Load(path string, owners Owners, log *slog.Logger, preserveExisting bool) *
 	maps.Copy(l.tabs.locked, stored.Locked)
 	maps.Copy(l.panes.locked, stored.LockedPanes)
 
-	maps.Copy(l.tabs.persisted, stored.OwnedTabs)
-	maps.Copy(l.panes.persisted, stored.OwnedPanes)
+	maps.Copy(l.tabs.written, stored.OwnedTabs)
+	maps.Copy(l.panes.written, stored.OwnedPanes)
 
 	return l
 }

@@ -23,11 +23,9 @@ type claims struct {
 	// owned is what a program that writes its own labels held when last seen.
 	// The label it carries next is that program's, whatever it is by then.
 	owned map[string]struct{}
-	// persisted is the label a reloaded thing last carried from Auto Title. It
-	// only shows a label is ours, never that one is the user's: Herdr reuses ids.
-	persisted map[string]string
-	// written is the label Auto Title last set on each thing. Unlike seen it
-	// outlives a connected machine dropping out of view as a whole.
+	// written is the last label known to be Auto Title's, set in this run or
+	// reloaded. Unlike seen it outlives a machine out of view. A different label
+	// proves nothing, because Herdr reuses ids.
 	written map[string]string
 }
 
@@ -41,14 +39,13 @@ type seenLabels struct {
 
 func newClaims(l *Labels, kind kind) *claims {
 	return &claims{
-		labels:    l,
-		kind:      kind,
-		seen:      make(map[string]seenLabels),
-		locked:    make(map[string]string),
-		departed:  make(map[string]struct{}),
-		owned:     make(map[string]struct{}),
-		persisted: make(map[string]string),
-		written:   make(map[string]string),
+		labels:   l,
+		kind:     kind,
+		seen:     make(map[string]seenLabels),
+		locked:   make(map[string]string),
+		departed: make(map[string]struct{}),
+		owned:    make(map[string]struct{}),
+		written:  make(map[string]string),
 	}
 }
 
@@ -103,11 +100,12 @@ func (c *claims) observe(s sighting) verdict {
 	_, leftByOwner := c.owned[s.id]
 	delete(c.owned, s.id)
 
-	stored, reloaded := c.persisted[s.id]
-	delete(c.persisted, s.id)
-
-	ours := c.ours(s) || (!known && moved) || leftByOwner || (reloaded && stored == s.current)
+	ours := c.ours(s) || (!known && moved) || leftByOwner
 	c.record(s, previous)
+
+	if ours && s.current != "" {
+		c.written[s.id] = s.current
+	}
 
 	return c.claimedOnChange(s, previous, known, ours)
 }
@@ -168,9 +166,9 @@ func (c *claims) ownedNow(id string) {
 	c.owned[id] = struct{}{}
 }
 
-// retain drops everything about what the session no longer holds, and releases
-// a lock whose owner now carries a different label — which is what stops a
-// reloaded lock from claiming an unrelated tab or pane that inherited its id.
+// retain forgets what the session no longer holds, but keeps the locks and names
+// of a machine out of view. It also releases a lock whose label has changed, so
+// a reloaded one cannot claim an unrelated tab or pane that inherited its id.
 func (c *claims) retain(live map[string]string) {
 	l := c.labels
 
@@ -178,13 +176,14 @@ func (c *claims) retain(live map[string]string) {
 	defer l.mu.Unlock()
 
 	changed := false
+	closed := closedIn(live)
 
 	if c.kind.followsMoves {
 		c.keepDeparted(live)
 	}
 
 	for id, label := range c.locked {
-		if current, alive := live[id]; !alive || current != label {
+		if current, alive := live[id]; closed(id) || (alive && current != label) {
 			delete(c.locked, id)
 
 			changed = true
@@ -203,34 +202,26 @@ func (c *claims) retain(live map[string]string) {
 		}
 	}
 
-	for id := range c.persisted {
-		if _, alive := live[id]; !alive {
-			delete(c.persisted, id)
-		}
-	}
-
-	c.forgetClosed(live)
+	maps.DeleteFunc(c.written, func(id, _ string) bool { return closed(id) })
 
 	if changed {
 		l.saveLocked()
 	}
 }
 
-// forgetClosed drops what Auto Title set on things gone while the rest of their
-// machine is listed. A machine missing as a whole is out of view, not closed.
-func (c *claims) forgetClosed(live map[string]string) {
+// closedIn reports whether a thing is gone while the rest of its machine is
+// listed. A machine missing as a whole is out of view, not closed.
+func closedIn(live map[string]string) func(id string) bool {
 	listed := make(map[string]struct{})
 	for id := range live {
 		listed[machineOf(id)] = struct{}{}
 	}
 
-	for id := range c.written {
+	return func(id string) bool {
 		_, alive := live[id]
 		_, machineListed := listed[machineOf(id)]
 
-		if !alive && machineListed {
-			delete(c.written, id)
-		}
+		return !alive && machineListed
 	}
 }
 
@@ -287,7 +278,7 @@ func (c *claims) claim(s sighting) verdict {
 }
 
 // ours reports whether Auto Title put this label there: it is the name wanted
-// now, the last one it set, or that of a rename Herdr applied late.
+// now, the last one known to be its own, or that of a rename Herdr applied late.
 func (c *claims) ours(s sighting) bool {
 	_, sent := c.seen[s.id].sent[s.current]
 	written, set := c.written[s.id]
@@ -307,9 +298,9 @@ func machineOf(id string) string {
 }
 
 // persistedNames is every unclaimed label Auto Title may rename: those a poll
-// saw, and reloaded ones no poll has looked at yet.
+// saw, and those of things out of view.
 func (c *claims) persistedNames() map[string]string {
-	names := maps.Clone(c.persisted)
+	names := maps.Clone(c.written)
 
 	for id, seen := range c.seen {
 		if _, locked := c.locked[id]; !locked && seen.current != "" {

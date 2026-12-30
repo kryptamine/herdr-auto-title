@@ -263,7 +263,7 @@ func TestRetainDropsTabsTheSessionNoLongerHolds(t *testing.T) {
 	l.tabs.observe(tabSighting("1"))
 	l.tabs.observe(tabSighting("Important work"))
 
-	l.tabs.retain(map[string]string{})
+	l.tabs.retain(map[string]string{"wE:t2": "2"})
 
 	if l.tabs.isLocked("wE:t1") {
 		t.Error("a closed tab is still locked")
@@ -295,6 +295,41 @@ func TestAMachineBackInViewKeepsItsTabsUnlocked(t *testing.T) {
 	back := sighting{id: remote.id, current: "dashboard", byDefault: "1"}
 	if l.tabs.observe(back) == verdictClaimed {
 		t.Error("a tab wearing the label Auto Title set was locked when its machine came back")
+	}
+}
+
+// A label can be Auto Title's without an answered rename. It must not be
+// locked when its machine drops out of view and comes back.
+func TestARecognizedLabelOutlivesItsMachineOutOfView(t *testing.T) {
+	t.Parallel()
+
+	const remote = "devbox/tb1"
+
+	for name, recognize := range map[string]func(c *claims){
+		"already the name wanted": func(c *claims) {
+			c.observe(sighting{id: remote, current: "dashboard", desired: "dashboard", byDefault: "1"})
+		},
+		"a rename applied late": func(c *claims) {
+			c.observe(sighting{id: remote, current: "1", desired: "dashboard", byDefault: "1"})
+			c.sent(remote, "dashboard")
+			c.observe(sighting{id: remote, current: "dashboard", desired: "api", byDefault: "1"})
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			l := settledLabels(t)
+			recognize(l.tabs)
+
+			l.tabs.retain(map[string]string{"tb2": "2"})
+			l.settle()
+
+			// Back in view but not readable yet, so no name is wanted.
+			back := sighting{id: remote, current: "dashboard", byDefault: "1"}
+			if l.tabs.observe(back) == verdictClaimed {
+				t.Error("a label Auto Title had recognized as its own was locked")
+			}
+		})
 	}
 }
 
@@ -377,7 +412,7 @@ func TestAFileWithWorkspaceLocksStillLoads(t *testing.T) {
 		t.Fatal("the tab and pane locks were lost with the workspace keys")
 	}
 
-	l.tabs.retain(map[string]string{})
+	l.tabs.retain(map[string]string{"wE:t2": "2"})
 
 	raw, err := os.ReadFile(path)
 	if err != nil {

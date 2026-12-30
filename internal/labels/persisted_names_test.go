@@ -146,3 +146,138 @@ func TestStableDefaultRunRecordsItsLabelsForSessionOnly(t *testing.T) {
 
 	wantRenames(t, client, "Session name")
 }
+
+// inBothModes runs test in default and in session-only mode, handing it a way
+// to load the names saved at path as a restart would.
+func inBothModes(
+	t *testing.T,
+	test func(t *testing.T, path string, restart func() *labels.Labels),
+) {
+	t.Helper()
+
+	for mode, sessionOnly := range map[string]bool{"default": false, "session only": true} {
+		t.Run(mode, func(t *testing.T) {
+			t.Parallel()
+
+			path := filepath.Join(t.TempDir(), "names.json")
+			test(t, path, func() *labels.Labels {
+				return labels.Load(path, nil, slog.New(slog.DiscardHandler), sessionOnly)
+			})
+		})
+	}
+}
+
+// emptied is a poll the desktop app answered before it had loaded its tabs.
+func emptied(t *testing.T, l *labels.Labels) {
+	t.Helper()
+
+	pass, _ := open(t, l, herdrtest.New(nil, nil))
+	pass.Settle()
+}
+
+// nameAll runs one whole pass over tabs, wanting each named as want says, and
+// returns the renames it made.
+func nameAll(
+	t *testing.T,
+	l *labels.Labels,
+	want map[string]string,
+	tabs ...herdr.TabInfo,
+) map[string]string {
+	t.Helper()
+
+	client := herdrtest.New(tabs, nil)
+
+	pass, _ := open(t, l, client)
+
+	for _, info := range tabs {
+		tab := state.TabFrom(info, "", 1, nil, false)
+		pass.Tab(context.Background(), tab, resolver.Decision{Name: want[info.TabID]})
+	}
+
+	pass.Settle()
+
+	renamed := make(map[string]string)
+	for _, rename := range client.Renames() {
+		renamed[rename.TabID] = rename.Label
+	}
+
+	return renamed
+}
+
+// At login the desktop app can answer before it has loaded its tabs, and a name
+// set the day before must not read as the user's once they appear.
+func TestAnOwnedNameSurvivesAnEmptyFirstSnapshot(t *testing.T) {
+	t.Parallel()
+
+	inBothModes(t, func(t *testing.T, path string, restart func() *labels.Labels) {
+		t.Helper()
+		writeOwned(t, path, "Old topic")
+
+		// Restarted once more: the empty poll must not have wiped the file either.
+		emptied(t, restart())
+
+		l, client := restart(), session("Old topic")
+		emptied(t, l)
+		name(t, l, client, "New topic")
+
+		wantRenames(t, client, "New topic")
+	})
+}
+
+// An empty snapshot later on must cost neither kind of name: the user's stays
+// locked and Auto Title's stays its own, across a restart too.
+func TestNamesSurviveAnEmptySnapshotAndARestart(t *testing.T) {
+	t.Parallel()
+
+	inBothModes(t, func(t *testing.T, _ string, restart func() *labels.Labels) {
+		t.Helper()
+
+		const usersTab = "wE:t2"
+
+		ours := herdr.TabInfo{TabID: theTab, Label: "1"}
+		users := herdr.TabInfo{TabID: usersTab, Label: "1"}
+		want := map[string]string{theTab: "Old topic", usersTab: "api"}
+
+		l := restart()
+		nameAll(t, l, want, ours, users)
+
+		ours.Label, users.Label = "Old topic", "Mine"
+		nameAll(t, l, want, ours, users)
+		emptied(t, l)
+
+		want[theTab] = "New topic"
+
+		renamed := nameAll(t, restart(), want, ours, users)
+		if len(renamed) != 1 || renamed[theTab] != "New topic" {
+			t.Fatalf("renamed %v, want only Auto Title's own tab", renamed)
+		}
+	})
+}
+
+// A save made while a connected machine is out of view must keep its names, or
+// a restart before it is back locks every tab it holds.
+func TestASaveKeepsTheNamesOfAMachineOutOfView(t *testing.T) {
+	t.Parallel()
+
+	inBothModes(t, func(t *testing.T, _ string, restart func() *labels.Labels) {
+		t.Helper()
+
+		const remoteTab = "box/t1"
+
+		local := herdr.TabInfo{TabID: theTab, Label: "1"}
+		remote := herdr.TabInfo{TabID: remoteTab, Label: "1"}
+
+		l := restart()
+		nameAll(t, l, map[string]string{theTab: "api", remoteTab: "db"}, local, remote)
+
+		local.Label, remote.Label = "api", "db"
+		nameAll(t, l, map[string]string{theTab: "web"}, local)
+
+		local.Label = "web"
+
+		renamed := nameAll(t, restart(), map[string]string{remoteTab: "cache"}, local, remote)
+		if renamed[remoteTab] != "cache" {
+			t.Fatal("the machine's tab was locked on a name Auto Title set")
+		}
+	})
+}
