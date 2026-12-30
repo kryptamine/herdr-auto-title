@@ -160,12 +160,28 @@ was judged with no name wanted, and was locked. Measured, one relaunch locked
 every connected machine's tab within ten milliseconds, each on the label Auto
 Title had set.
 
-So the label Auto Title last set on a tab or pane (`claims.written`) outlives
-what a poll forgets, and **a thing wearing it again is Auto Title's**, like one
-wearing *Desired*. It is forgotten only when the thing is gone while the rest of
-its machine is still listed, since that is a close rather than a machine out of
-view, and when the user claims it, so a label Auto Title set before the claim
-reads afterwards as one more name the user chose.
+So the last label of a tab or pane known to be Auto Title's (`claims.written`)
+outlives what a poll forgets, whether a rename set it, it already read as
+*Desired*, or a rename landed late, and **a thing wearing it again is Auto
+Title's**, like one wearing *Desired*. It is forgotten only when the thing is
+gone while the rest of its machine is still listed, since that is a close
+rather than a machine out of view, and when the user claims it, so a label Auto
+Title set before the claim reads afterwards as one more name the user chose.
+
+### An app that answers before it has its tabs
+
+At login Auto Title can start before the desktop window, and a snapshot taken
+while the window is still loading can list no tab at all. Read as a session
+whose tabs had all closed, it dropped the names reloaded from the file, so
+every tab was locked once it appeared, and it dropped every lock, so after a
+restart in normal mode the user's names were renamed away.
+
+A lock and a name in `claims.written` are therefore forgotten on the same terms,
+this computer counting as a machine like any other: **only when the thing is
+gone while the rest of its machine is listed** (`closedIn`).
+
+The cost is a name that outlives the first look at its tab: one the user changed
+while the plugin was down and later changes back can pass for Auto Title's.
 
 ## Locks outlive the process, guarded by the label
 
@@ -175,8 +191,8 @@ a worse surprise than the plugin briefly stopping. Locks are therefore persisted
 
 But Herdr's tab ids belong to a session, so a stored `wE:t2` may be an unrelated
 tab by the time it is read back. **A lock records the label it was taken with**
-and is released if the tab no longer carries it (`claims.retain`, which also
-drops everything about tabs the session no longer holds).
+and is released if the tab no longer carries it or has closed
+(`claims.retain`).
 
 The cost of that guard is stated plainly: **a rename made while the plugin is
 not running is not remembered.** It cannot be told apart from an id reused by a
@@ -193,11 +209,12 @@ end of the first poll and of any poll that renamed something — once per poll,
 not per rename — so switching from normal mode, even after a run that renamed
 nothing, does not turn the plugin's work into a lock.
 
-A reloaded name only ever proves a label is ours: when the live label still
-equals it, the label is renamed like one Auto Title set. It is kept apart from
-what polls have seen, so it never makes a thing count as already known. A
-reloaded name that differs from the live label therefore changes nothing in
-normal mode, where the first poll locks nothing, and is claimed as manual only
+Reloaded names go into `claims.written` and are saved from it, so a machine out
+of view when the file is written keeps its names too. A reloaded name only ever
+proves a label is ours: when the live label still equals it, the label is
+renamed like one Auto Title set. It never makes a thing count as already seen,
+so one that differs from the live label changes nothing in normal mode, where
+the first poll locks nothing, and is claimed as manual only
 in session-only mode, which claims every unknown name at start. These names are
 separate from `claims.owned`, the in-memory mark for foreign programs. Older
 files without these fields still load, but cannot prove which previous labels
