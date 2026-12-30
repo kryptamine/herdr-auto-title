@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.27.1](https://github.com/kryptamine/herdr-auto-title/compare/v0.27.0...v0.27.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **resolver:** decline path-qualified and renamed launch commands ([f7ab0e3](https://github.com/kryptamine/herdr-auto-title/commit/f7ab0e385c4c5f9fd2339be4016519c65fde357f))
+* **resolver:** keep bare relative paths in unframed titles ([bd46997](https://github.com/kryptamine/herdr-auto-title/commit/bd46997c5ce4c6898d1e902916fe2560555f5ad7))
+* **resolver:** skip path arguments in echoed launch commands ([a9a1015](https://github.com/kryptamine/herdr-auto-title/commit/a9a1015a2e3b2c4da02c7600e322e9735e188afe))
+
 ## [0.27.0](https://github.com/kryptamine/herdr-auto-title/compare/v0.26.1...v0.27.0) (2026-12-27)
 
 
