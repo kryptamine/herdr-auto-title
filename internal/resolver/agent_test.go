@@ -157,6 +157,10 @@ func TestAnEchoedLaunchCommandIsDeclinedAndTheTopicWins(t *testing.T) {
 		`C:\WINDOWS\system32\cmd.exe - C:\"bin with space"\agy.exe  -r 1`,
 		`C:\WINDOWS\SYSTEM32\CMD.EXE - C:\BIN\AGY.EXE  --verbose`,
 		`C:\WINDOWS\system32\cmd.exe - .\bin\agy.exe  --verbose`,
+		`C:\WINDOWS\system32\cmd.exe - bin\agy.exe  --verbose`,
+		`.\bin\agy.exe --verbose`,
+		"./bin/agy --verbose",
+		"../bin/agy --verbose",
 		"/usr/local/bin/agy --verbose",
 		"~/.local/bin/agy --verbose",
 		"agy ~/work/dashboard --verbose",
@@ -292,6 +296,32 @@ func TestATitleThatOnlyStartsWithTheAgentNameIsKept(t *testing.T) {
 
 			if _, ok := NewTerminalTitle().Resolve(pane); !ok {
 				t.Errorf("the terminal title source declined %q", title)
+			}
+		})
+	}
+}
+
+func TestAnUnframedTitleWithAPathIsKept(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range []struct{ title, want string }{
+		{"feat/claude --resume flag", "feat/claude --resume flag"},
+		{`feat\claude --resume flag`, `feat\claude --resume flag`},
+		{"https://example.org/claude --resume flag", "resume flag"},
+	} {
+		t.Run(tc.title, func(t *testing.T) {
+			t.Parallel()
+
+			pane := &state.PaneState{
+				Dir:           dashboard,
+				Agent:         "claude",
+				AgentStatus:   herdr.AgentStatusWorking,
+				TerminalTitle: tc.title,
+			}
+
+			got, ok := NewTerminalTitle().Resolve(pane)
+			if !ok || got.Activity != tc.want {
+				t.Errorf("activity = %q, ok = %t, want %q", got.Activity, ok, tc.want)
 			}
 		})
 	}
